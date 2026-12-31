@@ -32,15 +32,13 @@ class LogicalPlanner:
             # this approach maintains agent ordering as specified via fact
             # traits.
             for host in agents: # `agents` is a list of hostnames
-                found = False
+                # A host that restarted registers a new agent and its old one
+                # stays in the operation, so operate with the one seen last.
+                matches = [agent for agent in self.operation.agents if agent.host == host]
 
-                for agent in self.operation.agents:
-                    if agent.host == host:
-                        operators.append(agent)
-                        found = True
-                        break
-
-                if not found:
+                if matches:
+                    operators.append(max(matches, key=lambda agent: agent.last_seen))
+                else:
                     self.log.warning(f'agent {host} not found')
 
         for agent in operators:
